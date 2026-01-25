@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
     id("jacoco")
+    id("com.ncorti.ktfmt.gradle") version "0.21.0"
 }
 
 allprojects {
@@ -21,6 +22,7 @@ dependencyManagement {
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
+    implementation("org.springframework.boot:spring-boot-devtools")
     implementation(libs.spring.boot.starter.web)
     annotationProcessor(libs.spring.boot.configuration.processor)
     testImplementation(libs.spring.boot.starter.test)
@@ -30,6 +32,8 @@ dependencies {
 java {
     sourceCompatibility = JavaVersion.VERSION_17
 }
+
+ktfmt { kotlinLangStyle() }
 
 with(extensions.getByType(JacocoPluginExtension::class.java)) {
     toolVersion = "0.8.7"
@@ -49,8 +53,14 @@ tasks.getByName("bootJar") {
 tasks.getByName("jar") {
     enabled = false
 }
+
 // test tasks
 tasks.test {
     ignoreFailures = true
     useJUnitPlatform()
+
+    testLogging {
+        events("passed", "failed", "skipped")
+        showStandardStreams = true
+    }
 }
