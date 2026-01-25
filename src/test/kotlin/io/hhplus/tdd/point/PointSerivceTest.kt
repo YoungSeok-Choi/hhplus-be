@@ -2,6 +2,7 @@ package io.hhplus.tdd.point
 
 import io.hhplus.tdd.database.PointHistoryTable
 import io.hhplus.tdd.database.UserPointTable
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,9 +39,7 @@ constructor(
         var userPoint = pointSvc.getPointByUserId(notExistsUserId)
 
         // check
-        assert(userPoint.point == this.DEFAULT_ZERO_VALUE) {
-            "not recorded user Point is must be Zero"
-        }
+        assertEquals(DEFAULT_ZERO_VALUE, userPoint.point, "not recorded user Point must be zero")
     }
 
     @Test
@@ -54,7 +53,7 @@ constructor(
         val userPoint = pointSvc.getPointByUserId(userId)
 
         // check
-        assert(userPoint.point == expectedAmount) { "stored point should be returned" }
+        assertEquals(expectedAmount, userPoint.point, "stored point should be returned")
     }
 
     @Test
@@ -66,9 +65,7 @@ constructor(
         var pointUsageHistories = pointSvc.getPointUsageHistoriesByUserId(userId)
 
         // check
-        assert(pointUsageHistories.size == this.DEFAULT_ZERO_VALUE.toInt()) {
-            "zero length arr returns"
-        }
+        assertEquals(DEFAULT_ZERO_VALUE.toInt(), pointUsageHistories.size, "should return empty list")
     }
 
     @Test
@@ -84,7 +81,7 @@ constructor(
         var histories = this.pointSvc.getPointUsageHistoriesByUserId(userId)
 
         // check
-        assert(histories.size == 1) { "should have one histories" }
+        assertEquals(1, histories.size, "should have one history")
     }
 
     // Usage(Point)
@@ -95,10 +92,11 @@ constructor(
         var initialPoint = 10000L
         var toUsePoint = 3000L
 
-        var userPoint = userPointTable.insertOrUpdate(userId, initialPoint)
+        userPointTable.insertOrUpdate(userId, initialPoint)
         pointSvc.usePoint(userId, toUsePoint)
+        val updatedPoint = pointSvc.getPointByUserId(userId)
 
-        assert(userPoint.point == (initialPoint - toUsePoint)) { "should be equal " }
+        assertEquals(initialPoint - toUsePoint, updatedPoint.point, "point should decrease by amount")
     }
 
     @Test
@@ -111,8 +109,8 @@ constructor(
         pointSvc.usePoint(userId, toUsePoint)
         var usageHistories = pointSvc.getPointUsageHistoriesByUserId(userId)
 
-        assert(usageHistories.size == 1) { "history size must be equal to 1" }
-        assert(usageHistories.get(0).type == TransactionType.USE) { "history should usage history" }
+        assertEquals(1, usageHistories.size, "history size must be 1")
+        assertEquals(TransactionType.USE, usageHistories[0].type, "history should be USE")
     }
 
     @Test
@@ -125,7 +123,7 @@ constructor(
 
         var ex = assertThrows<IllegalArgumentException> { pointSvc.usePoint(userId, toUsePoint) }
 
-        assert("amount must be positive" == ex.message) { "error Message should same" }
+        assertEquals("amount must be positive", ex.message, "error message should match")
     }
 
     @Test
@@ -140,8 +138,8 @@ constructor(
 
         var usageHistories = pointSvc.getPointUsageHistoriesByUserId(userId)
 
-        assert(usageHistories.size == 0) { "history should not be inserted" }
-        assert("cannot use more than remain point" == ex.message)
+        assertEquals(0, usageHistories.size, "history should not be inserted")
+        assertEquals("cannot use more than remain point", ex.message)
     }
 
     // Refill(Point)
@@ -156,7 +154,7 @@ constructor(
         // act and check
         var ex = assertThrows<IllegalArgumentException> { pointSvc.refillPoint(userId, 0L) }
 
-        assert("cannot refill zero point" == ex.message) { "Error Message should Same" }
+        assertEquals("cannot refill zero point", ex.message, "error message should match")
     }
 
     @Test
@@ -172,7 +170,7 @@ constructor(
         var usrPoint = pointSvc.getPointByUserId(userId)
 
         // check`
-        assert(usrPoint.point == (initialPoint + toRefillPoint)) { "should same total point " }
+        assertEquals(initialPoint + toRefillPoint, usrPoint.point, "point should increase by amount")
     }
 
     @Test
@@ -187,10 +185,8 @@ constructor(
         pointSvc.refillPoint(userId, toRefillPoint)
         var usageHistories = pointSvc.getPointUsageHistoriesByUserId(userId)
 
-        assert(usageHistories.size == 1) { "one history should exists" }
-        assert(usageHistories.get(0).type == TransactionType.CHARGE) {
-            "history should CHARGE history"
-        }
+        assertEquals(1, usageHistories.size, "one history should exist")
+        assertEquals(TransactionType.CHARGE, usageHistories[0].type, "history should be CHARGE")
     }
 
     /** Characterize Test (함수가 정해진 시나리오 대로 동작하는가?) */
