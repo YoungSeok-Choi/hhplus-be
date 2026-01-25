@@ -31,43 +31,53 @@ constructor(private var userPointTable: UserPointTable, private var pointSvc: Po
     // PATCH /point/{id}/use : 포인트를 사용한다. (잔고가 부족할 경우, 포인트 사용은 실패하여야 합니다.)
     // PATCH  /point/{id}/charge : 포인트를 충전한다.
 
+    var DEFAULT_ZERO_VALUE = 0L
+
     /** status-based test (입력에 대한 결괏값이 기대한 바와 같은가?) */
-    @Test
-    fun `Throws Exception When given negative ID value`() {
-        // given
 
-    }
+    // Retrieve
+    @Test fun `getPointByUserId - when user has no existing record, returns 0 point`() {}
 
-    @Test fun `Throws Exception When retrieved point is negative`() {}
+    @Test fun `getPointByUserId - when user has existing record, returns stored point`() {}
 
-    @Test fun `Throws Exception When given negative History Id`() {}
+    @Test fun `getPointUsageHistoriesByUserId - when user has no histories, returns empty list`() {}
 
-    @Test fun `Throws Exception when remain point less than input point to use`() {}
+    @Test fun `getPointUsageHistoriesByUserId - returns all histories for given userId`() {}
 
-    @Test fun `Throw Exception When Charge value is negative`() {}
+    // Usage(Point)
+    @Test fun `usePoint - decrease user point by amount  `() {}
 
-    @Test fun `UserPoint After Charge Total User Point should Same Charge + remain`() {}
+    @Test fun `usePoint - records USE history with correct amount and timestamp`() {}
 
-    @Test fun `Cannot refill negative point`() {}
+    @Test fun `usePoint - rejects amount less than or equal to 0`() {}
+
+    @Test fun `userPoint - when insufficient, does not create history`() {}
+
+    @Test fun `userPoint - throws when amount exceed remaining point and keeps point unchanged`() {}
+
+    // Refill(Point)
+    @Test fun `refillPoint - rejects amount less than or equal to 0`() {}
+    @Test fun `refillPoint - increases user point by amount`() {}
+    @Test fun `refillPoint - records CHARGE history with correct amount and timestamp`() {}
 
     /** Characterize Test (함수가 정해진 시나리오 대로 동작하는가?) */
     @Test
-    fun `If Valid User Exists And has affordable amounts of point then uses points that user wants`() {}
+    fun `(Characterization) - getPointByUserId calls userPointTable selectById exactly once`() {}
+
+    @Test
+    fun `(Characterization) - getPointUsageHistoriesByUserId calls pointHistoryTable selectAllByUserId exactly once`() {}
+
+    @Test
+    fun `(Characterization) - usePoint when insufficient does not call insertOrUpdate and does not insert history`() {}
+
+    @Test
+    fun `(Characterization) - usePoint when invalid amount does not write point nor history`() {}
+
+    @Test
+    fun `(Characterization) - usePoint reads current point then writes updated point then insert USE history`() {}
+
+    @Test
+    fun `(Characterization) - refillPoint reads current point then writes updated point then inserts CHARGE history`() {}
+
+    @Test fun `(Characterization) - when invalid amount does not write point nor history`() {}
 }
-
-/**
- * 앞으로의 백엔드 개발은.
- *
- * 서비스를 운용함에 따라서 발생하는 코드의 변경과, 그 코드변경에 따른 부수효과. 그리고 새롭게 작업한 코드가 올바르다는 것을 검증할 수 있는가? 검증할 수 있다면 얼마나 적은
- * 비용으로 검증하고 있는가? ...을!! 최적화 하는것을 지향하는 식으로 개발이 되어야 할 것이다. (이걸 보장해주는 전문성을 쌓아야 할 것이다...)
- *
- * 근데... 어떻게 계약한대로 움직일지를 명세하고, 어떤 동작을 해서 결과가 무엇이다를 명세한다면.. 실제 코드 구현을 AI가 해야하는것 아닌가..?
- *
- * (비즈니스를 구현하고,, CRUD하는건 단연하다 전제를 하기에 언급하지 않는다)
- */
-
-/** 앞으로의 프론트엔드 개발은 */
-
-/** 앞으로의 인프라 환경 개발은. */
-
-/** 정보보안은,,, */
