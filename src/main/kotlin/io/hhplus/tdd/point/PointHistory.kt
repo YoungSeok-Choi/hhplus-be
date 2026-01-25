@@ -1,11 +1,11 @@
 package io.hhplus.tdd.point
 
 data class PointHistory(
-    val id: Long,
-    val userId: Long,
-    val type: TransactionType,
-    val amount: Long,
-    val timeMillis: Long,
+        val id: Long,
+        val userId: Long,
+        val type: TransactionType,
+        val amount: Long,
+        val timeMillis: Long,
 )
 
 /**
@@ -14,5 +14,6 @@ data class PointHistory(
  * - USE : 사용
  */
 enum class TransactionType {
-    CHARGE, USE
+    CHARGE,
+    USE
 }
